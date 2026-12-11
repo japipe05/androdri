@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   compress: true,
 
+  async rewrites() {
+    const backend = (process.env.API_INTERNAL_URL || "http://localhost:8000").replace(/\/+$/, "");
+    return [{ source: "/api/v1/:path*", destination: `${backend}/api/v1/:path*` }];
+  },
+
   images: {
     formats: ["image/avif", "image/webp"],
   },

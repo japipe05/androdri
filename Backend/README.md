@@ -95,7 +95,7 @@ docker push japipe05/androdri-backend:1.0.0-prod
 docker run -d `
   --name androdri-backend `
   --env-file .env `
-  -p 8000:8000 `
+  -p 8003:8000 `
   japipe05/androdri-backend:1.0.0-prod
 
 ```

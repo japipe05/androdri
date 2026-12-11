@@ -60,7 +60,7 @@ async def test_uses_starttls_login_and_sends_html():
     smtp = FakeSMTP.instance
     assert smtp.port == 587
     assert smtp.calls.index("starttls") < smtp.calls.index(("login", "user")) < smtp.calls.index("send")
-    assert smtp.sent["Subject"].startswith("📧")
+    assert smtp.sent["Subject"] == rendered.subject
     assert "💬" in smtp.sent.get_body(preferencelist=("html",)).get_content()
     assert message_id == smtp.sent["Message-ID"]
 

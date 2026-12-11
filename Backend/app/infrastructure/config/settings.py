@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -33,6 +33,19 @@ class Settings(BaseSettings):
     # Rate limit
     rate_limit_max_emails: int = 3
     rate_limit_window_seconds: int = 3600
+
+    # Workspace persistence and authentication
+    database_url: str = "sqlite:///./androdri.db"
+    jwt_secret: str = "change-this-secret-before-deploying"
+    frontend_url: str = "http://localhost:3000"
+    bootstrap_admin_email: str = ""
+    bootstrap_admin_password: SecretStr = SecretStr("")
+
+    @model_validator(mode="after")
+    def require_production_jwt_secret(self):
+        if self.is_production and (len(self.jwt_secret) < 32 or self.jwt_secret == "change-this-secret-before-deploying"):
+            raise ValueError("JWT_SECRET debe tener al menos 32 caracteres en producción")
+        return self
 
     @property
     def is_production(self) -> bool:

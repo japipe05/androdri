@@ -51,6 +51,7 @@ const Navbar = () => {
     { label: "Precios", href: "/#precios" }, // 👈 Redirige al ID #precios en la Home
     { label: "Nosotros", href: "/nosotros" },
     { label: "Contacto", href: "/contacto" },
+    { label: "Portal", href: "/login" },
   ];
 
   const navLinkStyle =

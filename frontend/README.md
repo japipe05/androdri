@@ -46,22 +46,14 @@ NEXT_PUBLIC_MAILCOPORATIVO=
 ```bash
 
 
-docker build `
-  --build-arg NEXT_PUBLIC_WHATSAPP_NUMBER="573224612382" `
-  --build-arg NEXT_PUBLIC_MAILCOPORATIVO="servicios@androdri.com" `
-  --build-arg NEXT_PUBLIC_FACEBOOK="https://www.facebook.com/profile.php?id=61588715758897" `
-  --build-arg NEXT_PUBLIC_INSTAGRAM="https://www.instagram.com/androdrisas/" `
-  --build-arg NEXT_PUBLIC_LINKEDIN="https://www.linkedin.com/in/androdri-s-a-s-arquitectura-de-activos-digitales-de-%C3%A9lite-132a9b405/" `
-  --build-arg NEXT_PUBLIC_TIKTOK="https://www.tiktok.com/@androdri_" `
-  --build-arg NEXT_PUBLIC_YOUTUBE="https://www.youtube.com/@androdri05" `
-  -t japipe05/androdri-frontend:1.0.0-prod .
+docker build -t japipe05/androdri-frontend:1.0.0-prod .
 
 docker push japipe05/androdri-frontend:1.0.0-prod
 
 docker run -d `
   --name androdri-frontend `
   --env-file .env `
-  -p 3000:3000  `
+  -p 3002:3000  `
   japipe05/androdri-frontend:1.0.0-prod
 
 ```

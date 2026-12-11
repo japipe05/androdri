@@ -1,0 +1,73 @@
+name: androdri
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-androdri}
+      POSTGRES_USER: ${POSTGRES_USER:-androdri}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en backend/.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    image: japipe05/androdri-backend:1.0.0-prod
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      APP_NAME: ${APP_NAME:-Androdri API}
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      API_KEY: ${API_KEY:-}
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET en backend/.env}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:${FRONTEND_PORT:-3002}}
+      DATABASE_URL: postgresql+psycopg://postgres:5432
+      PGDATABASE: ${POSTGRES_DB:-androdri}
+      PGUSER: ${POSTGRES_USER:-androdri}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en backend/.env}
+    ports:
+      - "${BACKEND_PORT:-8003}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+
+  frontend:
+    image: japipe05/androdri-frontend:1.0.0-prod
+    build:
+      context: ./frontend
+      args:
+        API_INTERNAL_URL: http://backend:8000
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
+        NEXT_PUBLIC_MAILCOPORATIVO: ${NEXT_PUBLIC_MAILCOPORATIVO:-}
+        NEXT_PUBLIC_FACEBOOK: ${NEXT_PUBLIC_FACEBOOK:-}
+        NEXT_PUBLIC_INSTAGRAM: ${NEXT_PUBLIC_INSTAGRAM:-}
+        NEXT_PUBLIC_LINKEDIN: ${NEXT_PUBLIC_LINKEDIN:-}
+        NEXT_PUBLIC_TIKTOK: ${NEXT_PUBLIC_TIKTOK:-}
+        NEXT_PUBLIC_YOUTUBE: ${NEXT_PUBLIC_YOUTUBE:-}
+    env_file: ./frontend/.env
+    environment:
+      EMAIL_API_URL: http://backend:8000
+      EMAIL_API_KEY: ${API_KEY:-${EMAIL_API_KEY:-}}
+    ports:
+      - "${FRONTEND_PORT:-3002}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(res => { if (!res.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+
+volumes:
+  postgres_data:

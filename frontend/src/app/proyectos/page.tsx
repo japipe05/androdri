@@ -88,7 +88,7 @@ export default function ProyectosPage() {
   <div className="bg-white rounded-[3rem] overflow-hidden aspect-[16/10] flex items-center justify-center p-12 relative">
    <Image 
   src="/img/sisconelite.png"
-  alt="Androdri S.A.S"
+  alt="Sisconelite S.A.S"
   fill
   className="object-cover z-10 transition-transform duration-700 group-hover:scale-110"
 />

@@ -42,9 +42,8 @@ export const mainMetadata: Metadata = {
   },
 
   icons: {
-    icon: "/icon.svg",              // 👈 favicon principal
-    shortcut: "/icon.svg",
-    apple: "/icon.svg",
+    icon: { url: "/favicon.png", type: "image/png", sizes: "192x192" },
+    apple: "/favicon.png",
   },
 
   openGraph: {
